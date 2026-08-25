@@ -1,8 +1,8 @@
 [package]
 name = "god_luigi_ai"
-version = "2.0.0-alpha.4.1"
+version = "2.0.0-alpha.5"
 edition = "2021"
-description = "Human-style Luigi CPU decision core with direct SSBU AI update_action hook"
+description = "Human-style Luigi CPU AI brain running inside SSBU L2CFighterAIModeBase"
 license = "MIT"
 
 [lib]

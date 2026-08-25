@@ -1,4 +1,4 @@
-//! GOD LUIGI v2 alpha.4 — direct AI update_action probe.
+//! GOD LUIGI v2 alpha.4.1 — direct AI update_action probe.
 //!
 //! Important differences from alpha.3.x:
 //! - Hooks L2CFighterAIModeBase::update_action directly.
@@ -176,37 +176,35 @@ unsafe fn reset_sequence(frame: i32, cooldown_frames: i32) {
 
 #[inline]
 fn neutral_ground_status(status: i32) -> bool {
-    status == unsafe { *FIGHTER_STATUS_KIND_WAIT }
-        || status == unsafe { *FIGHTER_STATUS_KIND_WALK }
-        || status == unsafe { *FIGHTER_STATUS_KIND_DASH }
-        || status == unsafe { *FIGHTER_STATUS_KIND_RUN }
-        || status == unsafe { *FIGHTER_STATUS_KIND_TURN }
+    status == *FIGHTER_STATUS_KIND_WAIT
+        || status == *FIGHTER_STATUS_KIND_WALK
+        || status == *FIGHTER_STATUS_KIND_DASH
+        || status == *FIGHTER_STATUS_KIND_RUN
+        || status == *FIGHTER_STATUS_KIND_TURN
 }
 
 #[inline]
 fn airborne_status(status: i32) -> bool {
-    status == unsafe { *FIGHTER_STATUS_KIND_JUMP }
-        || status == unsafe { *FIGHTER_STATUS_KIND_JUMP_AERIAL }
-        || status == unsafe { *FIGHTER_STATUS_KIND_FALL }
-        || status == unsafe { *FIGHTER_STATUS_KIND_FALL_AERIAL }
-        || status == unsafe { *FIGHTER_STATUS_KIND_ATTACK_AIR }
-        || status == unsafe { *FIGHTER_STATUS_KIND_ATTACK_AIR_N }
-        || status == unsafe { *FIGHTER_STATUS_KIND_ATTACK_AIR_F }
-        || status == unsafe { *FIGHTER_STATUS_KIND_ATTACK_AIR_B }
-        || status == unsafe { *FIGHTER_STATUS_KIND_ATTACK_AIR_HI }
-        || status == unsafe { *FIGHTER_STATUS_KIND_ATTACK_AIR_LW }
+    // Ultimate uses the common ATTACK_AIR status for aerial attacks.
+    // N/F/B/Hi/Lw are motion distinctions, not exported fighter-status
+    // constants in the skyline-smash version used by this project.
+    status == *FIGHTER_STATUS_KIND_JUMP
+        || status == *FIGHTER_STATUS_KIND_JUMP_AERIAL
+        || status == *FIGHTER_STATUS_KIND_FALL
+        || status == *FIGHTER_STATUS_KIND_FALL_AERIAL
+        || status == *FIGHTER_STATUS_KIND_ATTACK_AIR
 }
 
 #[inline]
 fn unsafe_probe_status(status: i32) -> bool {
-    status == unsafe { *FIGHTER_STATUS_KIND_DEAD }
-        || status == unsafe { *FIGHTER_STATUS_KIND_REBIRTH }
-        || status == unsafe { *FIGHTER_STATUS_KIND_ENTRY }
-        || status == unsafe { *FIGHTER_STATUS_KIND_DAMAGE }
-        || status == unsafe { *FIGHTER_STATUS_KIND_DAMAGE_AIR }
-        || status == unsafe { *FIGHTER_STATUS_KIND_DAMAGE_FLY }
-        || status == unsafe { *FIGHTER_STATUS_KIND_DAMAGE_FLY_ROLL }
-        || status == unsafe { *FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR }
+    status == *FIGHTER_STATUS_KIND_DEAD
+        || status == *FIGHTER_STATUS_KIND_REBIRTH
+        || status == *FIGHTER_STATUS_KIND_ENTRY
+        || status == *FIGHTER_STATUS_KIND_DAMAGE
+        || status == *FIGHTER_STATUS_KIND_DAMAGE_AIR
+        || status == *FIGHTER_STATUS_KIND_DAMAGE_FLY
+        || status == *FIGHTER_STATUS_KIND_DAMAGE_FLY_ROLL
+        || status == *FIGHTER_STATUS_KIND_DAMAGE_FLY_METEOR
 }
 
 #[inline]
@@ -252,7 +250,7 @@ unsafe extern "C" fn update_action_hook(
     if !FIRST_LUIGI_SEEN_LOGGED {
         FIRST_LUIGI_SEEN_LOGGED = true;
         skyline::println!(
-            "[GOD LUIGI] alpha.4: live Luigi AI context confirmed at frame {}",
+            "[GOD LUIGI] alpha.4.1: live Luigi AI context confirmed at frame {}",
             frame
         );
     }
@@ -294,7 +292,7 @@ unsafe extern "C" fn update_action_hook(
                 PHASE_FRAME = 0;
 
                 skyline::println!(
-                    "[GOD LUIGI] alpha.4: jump probe started (frame {})",
+                    "[GOD LUIGI] alpha.4.1: jump probe started (frame {})",
                     frame
                 );
             }
@@ -311,7 +309,7 @@ unsafe extern "C" fn update_action_hook(
                 PHASE_FRAME = 0;
 
                 skyline::println!(
-                    "[GOD LUIGI] alpha.4: aerial grab/Z-Air input (frame {})",
+                    "[GOD LUIGI] alpha.4.1: aerial grab/Z-Air input (frame {})",
                     frame
                 );
             } else if PHASE_FRAME > 12 {
@@ -337,7 +335,7 @@ unsafe extern "C" fn update_action_hook(
                 PHASE_FRAME = 0;
 
                 skyline::println!(
-                    "[GOD LUIGI] alpha.4: fast-fall input started (frame {})",
+                    "[GOD LUIGI] alpha.4.1: fast-fall input started (frame {})",
                     frame
                 );
             }
@@ -352,7 +350,7 @@ unsafe extern "C" fn update_action_hook(
                 ffi::ai_system::add_stick_abs(state, &down);
             } else {
                 skyline::println!(
-                    "[GOD LUIGI] alpha.4: probe sequence ended (frame {})",
+                    "[GOD LUIGI] alpha.4.1: probe sequence ended (frame {})",
                     frame
                 );
                 reset_sequence(frame, 180);
@@ -374,7 +372,7 @@ pub fn install() {
         let symbol = match CString::new(UPDATE_ACTION_SYMBOL) {
             Ok(s) => s,
             Err(_) => {
-                skyline::println!("[GOD LUIGI] alpha.4: invalid update_action symbol");
+                skyline::println!("[GOD LUIGI] alpha.4.1: invalid update_action symbol");
                 return;
             }
         };
@@ -387,7 +385,7 @@ pub fn install() {
 
         if target == 0 {
             skyline::println!(
-                "[GOD LUIGI] alpha.4: update_action symbol lookup failed"
+                "[GOD LUIGI] alpha.4.1: update_action symbol lookup failed"
             );
             return;
         }
@@ -397,7 +395,7 @@ pub fn install() {
         let first_instruction = core::ptr::read_volatile(target as *const u32);
         if (first_instruction & 0xFFFF_FFE0) == 0x5800_0040 {
             skyline::println!(
-                "[GOD LUIGI] alpha.4: update_action is already hooked; refusing to stack"
+                "[GOD LUIGI] alpha.4.1: update_action is already hooked; refusing to stack"
             );
             return;
         }
@@ -410,13 +408,13 @@ pub fn install() {
 
         if ORIGINAL_UPDATE_ACTION.is_null() {
             skyline::println!(
-                "[GOD LUIGI] alpha.4: hook install returned no original trampoline"
+                "[GOD LUIGI] alpha.4.1: hook install returned no original trampoline"
             );
             return;
         }
 
         skyline::println!(
-            "[GOD LUIGI] alpha.4: direct AI update_action hook installed"
+            "[GOD LUIGI] alpha.4.1: direct AI update_action hook installed"
         );
     }
 }

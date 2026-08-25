@@ -17,6 +17,6 @@ mod live;
 #[cfg(target_arch = "aarch64")]
 #[skyline::main(name = "god_luigi_ai")]
 pub fn skyline_main() {
-    skyline::println!("[GOD LUIGI] v2 alpha.4 loading");
+    skyline::println!("[GOD LUIGI] v2 alpha.4.1 loading");
     live::install();
 }
